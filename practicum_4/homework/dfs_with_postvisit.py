@@ -12,12 +12,20 @@ from src.common import AnyNxGraph
 
 class DfsViaLifoQueueWithPostvisit(GraphTraversal):
     def run(self, node: Any) -> None:
-
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        #########################
-
-        pass
+        v = set()
+        s = deque([node])
+        p = []
+        while s:
+            u = s.pop()
+            if u not in v:
+                v.add(u)
+                self.previsit(u)
+                p.append(u)
+                for w in self.G.neighbors(u):
+                    if w not in v:
+                        s.append(w)
+        while p:
+            self.postvisit(p.pop())
 
 
 class DfsViaLifoQueueWithPrinting(DfsViaLifoQueueWithPostvisit):

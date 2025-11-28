@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Any
 from abc import ABC, abstractmethod
+import heapq
 
 import numpy as np
 import networkx as nx
@@ -16,21 +17,35 @@ class DijkstraAlgorithm(GraphTraversal):
         super().__init__(G)
 
     def previsit(self, node: Any, **params) -> None:
-        """List of params:
-        * path: list[Any] (path from the initial node to the given node)
-        """
         self.shortest_paths[node] = params["path"]
 
     def postvisit(self, node: Any, **params) -> None:
         pass
 
     def run(self, node: Any) -> None:
-
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        #########################
-
-        pass
+        d = {v: float('inf') for v in self.G.nodes()}
+        d[node] = 0
+        p = {v: None for v in self.G.nodes()}
+        q = [(0, node)]
+        def get_path(v):
+            path = []
+            curr = v
+            while curr is not None:
+                path.append(curr)
+                curr = p[curr]
+            return path[::-1]
+        while q:
+            dist, u = heapq.heappop(q)
+            if dist > d[u]:
+                continue
+            if u not in self.shortest_paths:
+                self.previsit(u, path=get_path(u))
+            for v in self.G.neighbors(u):
+                weight = self.G[u][v].get('weight', 1)
+                if d[u] + weight < d[v]:
+                    d[v] = d[u] + weight
+                    p[v] = u
+                    heapq.heappush(q, (d[v], v))
 
 
 if __name__ == "__main__":
